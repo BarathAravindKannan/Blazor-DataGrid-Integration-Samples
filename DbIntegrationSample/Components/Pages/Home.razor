@@ -1,0 +1,308 @@
+@page "/"
+
+<section class="bg-gray-50 dark:bg-gray-950">
+    <div class="mx-auto w-full py-12 sm:px-6 px-4">
+        <SfGrid TValue="Tickets" Width="100%" Height="500px" AllowSorting="true" AllowFiltering="true" EnableVirtualization="true"
+            Toolbar="@(new List<string>() { "Add", "Edit", "Delete", "Update", "Cancel", "Search" })">
+                <GridFilterSettings Type="Syncfusion.Blazor.Grids.FilterType.Excel"></GridFilterSettings>
+                <GridEditSettings AllowEditing="true" AllowDeleting="true" AllowAdding="true" Mode="EditMode.Normal"></GridEditSettings>
+                <SfDataManager AdaptorInstance="@typeof(CustomAdaptor)" Adaptor="Adaptors.CustomAdaptor" ></SfDataManager>
+                <GridColumns>
+                    <GridColumn Field=@nameof(Tickets.TicketId) IsPrimaryKey="true" ShowInColumnChooser="false" ShowColumnMenu="false"></GridColumn>
+                
+                    <GridColumn Field=@nameof(Tickets.PublicTicketId) HeaderText="Ticket ID" Width="110" TextAlign="TextAlign.Right" EditType="EditType.DefaultEdit" AllowAdding="false" AllowEditing="false">
+                        <Template>
+                            @{
+                                var data = (Tickets)context;
+                            }
+                            <a class="status-text status-ticket-id">
+                                @data.PublicTicketId
+                            </a>
+                        </Template>
+                    </GridColumn>
+                
+                    <GridColumn Field=@nameof(Tickets.Title) HeaderText="Subject" Width="280" ClipMode="ClipMode.EllipsisWithTooltip" EditType="EditType.DefaultEdit"></GridColumn>
+                
+                    <GridColumn Field=@nameof(Tickets.Status) HeaderText="Status" Width="180" EditType="EditType.DropDownEdit">
+                        <Template>
+                            @{
+                                var data = (Tickets)context;
+                            }
+                            <span class="status-text @GetStatusClass(data)" title="@GetStatusDescription(data)">
+                                @data.Status
+                            </span>
+                        </Template>
+                    </GridColumn>
+                
+                    <GridColumn Field=@nameof(Tickets.Priority) HeaderText="Priority" Width="160" EditType="EditType.DropDownEdit">
+                        <Template>
+                            @{
+                                var data = (Tickets)context;
+                            }
+                            <span class="priority-pill @GetPriorityClass(data)" title="@GetPriorityDescription(data)">
+                                <span class="priority-icon" aria-hidden="true"></span>
+                                @data.Priority
+                            </span>
+                        </Template>
+                    </GridColumn>
+                
+                    <GridColumn Field=@nameof(Tickets.Category) HeaderText="Category" Width="180" EditType="EditType.DropDownEdit">
+                        <Template>
+                            @{
+                                var data = (Tickets)context;
+                            }
+                            <span class="chip @GetCategoryClass(data)">
+                                @data.Category
+                            </span>
+                        </Template>
+                    </GridColumn>
+                
+                    <GridColumn Field=@nameof(Tickets.Department) HeaderText="Department" Width="170" EditType="EditType.DropDownEdit"></GridColumn>
+                
+                    <GridColumn Field=@nameof(Tickets.CreatedBy) HeaderText="Requested By" Width="180" EditType="EditType.DropDownEdit"></GridColumn>
+                
+                    <GridColumn Field=@nameof(Tickets.Assignee) HeaderText="Agent" Width="160" EditType="EditType.DropDownEdit"></GridColumn>
+                
+                    <GridColumn Field=@nameof(Tickets.DueDate) HeaderText="Resolution Due" Width="200" Type="ColumnType.DateTime" Format="MMM d, yyyy, h:mm tt" EditType="EditType.DateTimePickerEdit"></GridColumn>
+                
+                    <GridColumn Field=@nameof(Tickets.ResponseDue) HeaderText="Response Due" Width="200" EditType="EditType.DateTimePickerEdit">
+                        <Template>
+                            @{
+                                var data = (Tickets)context;
+                            }
+                            <span class="response-due">
+                                @(data.ResponseDue?.ToString("MMM d, yyyy, h:mm tt") ?? "")
+                            </span>
+                        </Template>
+                    </GridColumn>
+                
+                    <GridColumn Field=@nameof(Tickets.UpdatedAt) HeaderText="Last Modified" Width="200" Type="ColumnType.DateTime" Format="MMM d, yyyy, h:mm tt" EditType="EditType.DateTimePickerEdit"></GridColumn>
+                
+                    <GridColumn Field=@nameof(Tickets.CreatedAt) HeaderText="Created On" Width="200" Type="ColumnType.DateTime" Format="MMM d, yyyy, h:mm tt" EditType="EditType.DateTimePickerEdit"></GridColumn>
+                </GridColumns>
+        </SfGrid>
+    </div>
+</section>
+
+
+
+@code{
+    List<Tickets> GridData = TicketData.Tickets;
+    // Status CSS Classes
+    private string GetStatusClass(Tickets data)
+    {
+        return data.Status?.ToLower() switch
+        {
+            "open" => "status-open",
+            "inprogress" => "status-inprogress",
+            "waitingforcustomer" => "status-waiting-customer",
+            "waitingforagent" => "status-waiting-agent",
+            "resolved" => "status-resolved",
+            "closed" => "status-closed",
+            _ => ""
+        };
+    }
+
+    private string GetStatusDescription(Tickets data)
+    {
+        return data.Status ?? "";
+    }
+
+    // Priority CSS Classes
+    private string GetPriorityClass(Tickets data)
+    {
+        return data.Priority?.ToLower() switch
+        {
+            "critical" => "priority-critical",
+            "high" => "priority-high",
+            "medium" => "priority-medium",
+            "low" => "priority-low",
+            _ => ""
+        };
+    }
+
+    private string GetPriorityDescription(Tickets data)
+    {
+        return data.Priority ?? "";
+    }
+
+    // Category CSS Classes
+    private string GetCategoryClass(Tickets data)
+    {
+        return data.Category?.ToLower() switch
+        {
+            "network issue" => "category-network",
+            "network" => "category-network",
+            "performance" => "category-performance",
+            "vpn" => "category-vpn",
+            "hardware" => "category-hardware",
+            "server issue" => "category-server",
+            "server" => "category-server",
+            "security" => "category-security",
+            "connectivity" => "category-connectivity",
+            "software" => "category-software",
+            "email" => "category-email",
+            "access" => "category-access",
+            "backup" => "category-backup",
+            "database" => "category-database",
+            _ => ""
+        };
+    }
+
+    public class CustomAdaptor : DataAdaptor
+    {
+        public TicketData TicketService = new TicketData();
+
+        /// <summary>
+        /// Returns the data collection after performing data operations based on request from <see cref=�DataManagerRequest�/>
+        /// </summary>
+        /// <param name="DataManagerRequest">DataManagerRequest contains the information regarding paging, grouping, filtering, searching, sorting which is handled on the Blazor DataGrid component side</param>
+        /// <param name="Key">An optional parameter that can be used to perform additional data operations.</param>
+        /// <returns>The data collection's type is determined by how this method has been implemented.</returns>
+        public override async Task<object> ReadAsync(DataManagerRequest dataManagerRequest, string Key = null)
+        {
+            IEnumerable<Tickets> dataSource = await TicketService.GetTicketsData();
+            
+            // Handling Searching in CustomAdaptor.
+            if (dataManagerRequest.Search != null && dataManagerRequest.Search.Count > 0)
+            {
+                // Searching
+                dataSource = DataOperations.PerformSearching(dataSource, dataManagerRequest.Search);
+            }
+
+            // Handling Filtering in CustomAdaptor.
+            if (dataManagerRequest.Where != null && dataManagerRequest.Where.Count > 0)
+            {
+                // Filtering
+                dataSource = DataOperations.PerformFiltering(dataSource, dataManagerRequest.Where, dataManagerRequest.Where[0].Operator);
+            }
+
+            // Handling Sorting in CustomAdaptor.
+            if (dataManagerRequest.Sorted != null && dataManagerRequest.Sorted.Count > 0)
+            {
+                // Sorting
+                dataSource = DataOperations.PerformSorting(dataSource, dataManagerRequest.Sorted);
+            }
+
+            // Handling Aggregation in CustomAdaptor.
+            IDictionary<string, object>? aggregates = null;
+            if (dataManagerRequest.Aggregates != null) // Aggregation
+            {
+                aggregates = DataUtil.PerformAggregation(dataSource, dataManagerRequest.Aggregates);
+            }
+
+            int totalRecordsCount = dataSource.Cast<Tickets>().Count();
+            DataResult dataObject = new DataResult();
+            // Handling Group operation in CustomAdaptor.
+            if (dataManagerRequest.Group != null)
+            {
+                IEnumerable<Tickets> ResultData = dataSource.ToList();
+                // Grouping
+                foreach (var group in dataManagerRequest.Group)
+                {
+                    ResultData = (IEnumerable<Tickets>) DataUtil.Group<Tickets>(ResultData, group, dataManagerRequest.Aggregates, 0, dataManagerRequest.GroupByFormatter);
+                    //Add custom logic here if needed and remove above method
+                }
+                dataObject.Result = ResultData;
+                dataObject.Count = totalRecordsCount;
+                return dataManagerRequest.RequiresCounts ? dataObject : (object)ResultData;
+            }
+            // Handling paging in CustomAdaptor.
+            if (dataManagerRequest.Skip != 0)
+            {
+                // Paging
+                dataSource = DataOperations.PerformSkip(dataSource, dataManagerRequest.Skip);
+            }
+            if (dataManagerRequest.Take != 0)
+            {
+                // Taking
+                dataSource = DataOperations.PerformTake(dataSource, dataManagerRequest.Take);
+            }
+            return dataManagerRequest.RequiresCounts ? new DataResult() { Result = dataSource, Count = totalRecordsCount, Aggregates = aggregates } : (object)dataSource;
+        }
+
+        /// <summary>
+        /// Inserts a new data item into the data collection.
+        /// </summary>
+        /// <param name="DataManager">The DataManager is a data management component used for performing data operations in application.</param>
+        /// <param name="value">The new record which is need to be inserted.</param>
+        /// <param name="key">An optional parameter that can be used to perform additional data operations.</param>
+        /// <returns>Returns the newly inserted record details.</returns>
+        public override async Task<object> InsertAsync(DataManager DataManager, object value, string key)
+        {
+            // Add your insert logic here
+            // This method will be invoked when inserting new records into the Blazor DataGrid component.
+            await TicketService.AddTicketAsync(value as Tickets);
+            return value;
+        }
+
+        /// <summary>
+        /// Updates an existing data item in the data collection.
+        /// </summary>
+        /// <param name="DataManager">The DataManager is a data management component used for performing data operations in application.</param>
+        /// <param name="value">The modified record which is need to be updated.</param>
+        /// <param name="keyField">The primary column name specifies the field name of the primary column.</param>
+        /// <param name="key">An optional parameter that can be used to perform additional data operations.</param>
+        /// <returns>Returns the updated data item.</returns>
+        public override async Task<object> UpdateAsync(DataManager DataManager, object value, string keyField, string key)
+        {
+            // Add your update logic here
+            // This method will be invoked when updating existing records in the Blazor DataGrid component.
+            await TicketService.UpdateTicketAsync(value as Tickets);
+            return value;
+        }
+
+        /// <summary>
+        /// Removes a data item from the data collection.
+        /// </summary>
+        /// <param name="dataManager">The DataManager is a data management component used for performing data operations in application.</param>
+        /// <param name="value">The Value specifies the primary column value which is needs to be removed from the grid record.</param>
+        /// <param name="keyField">The KeyField specifies the field name of the primary column.</param>
+        /// <param name="key">An optional parameter that can be used to perform additional data operations.</param>
+        /// <returns>Returns the removed data item.</returns>
+        public override async Task<object> RemoveAsync(DataManager dataManager, object value, string keyField, string key)
+        {
+            // Add your delete logic here
+            // This method will be invoked when deleting existing records from the Blazor DataGrid component.
+            await TicketService.RemoveTicketAsync(value as int?);
+            return value;
+        }
+
+        /// <summary>
+        /// /// Batchupdate (Insert, Update, Delete) a collection of data items from the data collection.
+        /// </summary>
+        /// <param name="dataManager">The DataManager is a data management component used for performing data operations in application.</param>
+        /// <param name="changed">The Changed specifies the collection of record updated in batch mode which needs to be updated from the grid record.</param>
+        /// <param name="added">The Added specifies the collection of record inserted in batch mode which needs to be inserted from the grid record.</param>
+        /// <param name="deleted">The Deleted specifies the collection of record deleted in batch mode which needs to be removed from the grid record.</param>
+        /// <param name="keyField">The KeyField specifies the field name of the primary column.</param>
+        /// <param name="key">An optional parameter that can be used to perform additional data operations.</param>
+        /// <param name="dropIndex">An optional parameter that can be used to perform row drag and drop operation.</param>
+        /// <returns>Returns the removed data item.</returns>
+        public override async Task<object> BatchUpdateAsync(DataManager dataManager, object changed, object added, object deleted, string keyField, string key, int? dropIndex)
+        {
+            if (changed != null)
+            {
+                foreach (var record in (IEnumerable<Tickets>)changed)
+                {
+                    await TicketService.UpdateTicketAsync(record as Tickets);
+                }
+            }
+            if (added != null)
+            {
+                foreach (var record in (IEnumerable<Tickets>)added)
+                {
+                    await TicketService.AddTicketAsync(record as Tickets);
+                }
+            }
+            if (deleted != null)
+            {
+                foreach (var record in (IEnumerable<Tickets>)deleted)
+                {
+                    await TicketService.RemoveTicketAsync((record as Tickets).TicketId);
+                }
+            }
+            return key;
+        }
+    }
+}
